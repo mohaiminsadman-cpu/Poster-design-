@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>পোস্টার স্টুডিও — Poster Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { background: #334155; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+    button.primary:hover { background: var(--accent-hover); color: #fff; }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: var(--danger); color: #fff; }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 240px 1fr 290px;
+      min-height: calc(100vh - 61px);
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .template-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .template-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      min-height: 62px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .template-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .tool-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .canvas-stage {
+      background: #0b1120;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+    }
+    #poster-canvas {
+      position: relative;
+      width: 450px;
+      height: 562px;
+      max-width: 100%;
+      background: linear-gradient(145deg, #064e3b, #022c22);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      flex-shrink: 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .canvas-item {
+      position: absolute;
+      cursor: move;
+      border: 1.5px dashed transparent;
+      padding: 4px 6px;
+      min-width: 40px;
+      min-height: 24px;
+      transform-origin: center center;
+    }
+    .canvas-item:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .canvas-item.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .canvas-item .resize-handle {
+      display: none;
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      background: #38bdf8;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+    }
+    .canvas-item.selected .resize-handle {
+      display: block;
+    }
+    .canvas-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .canvas-text {
+      width: 100%;
+      height: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      outline: none;
+      line-height: 1.3;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    input[type="color"] {
+      width: 100%;
+      height: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      padding: 2px;
+    }
+    input[type="range"] { width: 100%; }
+    .style-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    .style-toggle button {
+      flex: 1;
+      padding: 6px;
+      font-size: 0.85rem;
+    }
+    .style-toggle button.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .sidebar.right {
+        border: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .canvas-stage {
+        padding: 16px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">P</div>
+      <span>পোস্টার স্টুডিও</span>
+    </div>
+    <div class="header-actions">
+      <button onclick="duplicateSelected()">ডুপ্লিকেট</button>
+      <button class="danger" onclick="deleteSelected()">মুছুন</button>
+      <button class="primary" onclick="downloadPoster()">PNG ডাউনলোড</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">টেমপ্লেট</div>
+        <div class="template-grid">
+          <div class="template-card" style="background: linear-gradient(135deg,#065f46,#022c22);" onclick="loadTemplate('campus')">আধুনিক ক্যাম্পাস</div>
+          <div class="template-card" style="background: linear-gradient(135deg,#9a3412,#7c2d12);" onclick="loadTemplate('offer')">বিশেষ ছাড়</div>
+          <div class="template-card" style="background: linear-gradient(135deg,#1e1b4b,#312e81);" onclick="loadTemplate('quote')">উক্তি পোস্টার</div>
+          <div class="template-card" style="background: linear-gradient(135deg,#0f172a,#0369a1);" onclick="loadTemplate('event')">টেক ইভেন্ট</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">নতুন যোগ করুন</div>
+        <div class="tool-buttons">
+          <button onclick="addText('শিরোনাম লিখুন', 32, true)">+ টেক্সট</button>
+          <button onclick="addShape('rect')">+ বক্স</button>
+          <button onclick="addShape('circle')">+ বৃত্ত</button>
+          <button onclick="document.getElementById('img-upload').click()">+ ছবি</button>
+        </div>
+        <input id="img-upload" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+      </div>
+
+      <div>
+        <div class="section-title">ক্যানভাস ব্যাকগ্রাউন্ড</div>
+        <div class="control-row">
+          <div class="control-group">
+            <label>রঙ ১</label>
+            <input type="color" id="bg-color-1" value="#064e3b" oninput="updateBackground()" />
+          </div>
+          <div class="control-group">
+            <label>রঙ ২</label>
+            <input type="color" id="bg-color-2" value="#022c22" oninput="updateBackground()" />
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">
+        টিপস: যেকোনো লেখা বা শেপ ড্র্যাগ করে সরান, কোণার নীল বিন্দু দিয়ে বড়-ছোট করুন। টেক্সটে ডাবল ক্লিক করে অথবা ডানপাশের বক্সে লিখে সরাসরি এডিট করুন।
+      </p>
+    </aside>
+
+    <main class="canvas-stage" onclick="deselectIfStage(event)">
+      <div id="poster-canvas"></div>
+    </main>
+
+    <aside class="sidebar right">
+      <div class="section-title">প্রপার্টিজ</div>
+      <div id="no-selection" class="hint">এডিট করতে ক্যানভাস থেকে যেকোনো একটি লেখা, শেপ বা ছবি সিলেক্ট করুন।</div>
+
+      <div id="props-panel" style="display:none;">
+        <div id="text-props">
+          <div class="control-group">
+            <label>লেখা</label>
+            <textarea id="prop-text" oninput="applyTextProps()"></textarea>
+          </div>
+          <div class="control-group">
+            <label>ফন্ট</label>
+            <select id="prop-font" onchange="applyTextProps()">
+              <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+              <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali</option>
+              <option value="'Inter', sans-serif">Inter</option>
+              <option value="'Montserrat', sans-serif">Montserrat</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label>সাইজ (px)</label>
+              <input type="number" id="prop-size" min="10" max="140" oninput="applyTextProps()" />
+            </div>
+            <div class="control-group">
+              <label>টেক্সট রঙ</label>
+              <input type="color" id="prop-color" oninput="applyTextProps()" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>স্টাইল ও অ্যালাইনমেন্ট</label>
+            <div class="style-toggle">
+              <button id="btn-bold" onclick="toggleStyle('bold')"><b>B</b></button>
+              <button id="btn-italic" onclick="toggleStyle('italic')"><i>I</i></button>
+              <button id="btn-left" onclick="setAlign('left')">L</button>
+              <button id="btn-center" onclick="setAlign('center')">C</button>
+              <button id="btn-right" onclick="setAlign('right')">R</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label>ব্যাকগ্রাউন্ড পিল</label>
+              <input type="color" id="prop-bg" oninput="applyTextProps()" />
+            </div>
+            <div class="control-group">
+              <label>পিল চালু?</label>
+              <button id="btn-bg-toggle" onclick="toggleTextBg()" style="height:34px;">বন্ধ</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="shape-props" style="display:none;">
+          <div class="control-group">
+            <label>শেপের রঙ</label>
+            <input type="color" id="prop-shape-color" oninput="applyShapeProps()" />
+          </div>
+          <div class="control-group">
+            <label>বর্ডার রেডিয়াস (px)</label>
+            <input type="range" id="prop-radius" min="0" max="200" oninput="applyShapeProps()" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>অপাসিটি (স্বচ্ছতা)</label>
+          <input type="range" id="prop-opacity" min="0.1" max="1" step="0.05" oninput="applyCommonProps()" />
+        </div>
+        <div class="control-row">
+          <button onclick="changeLayer(1)">সামনে আনুন</button>
+          <button onclick="changeLayer(-1)">পিছনে পাঠান</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('poster-canvas');
+    let selectedEl = null;
+    let zCounter = 10;
+
+    function makeItem(type, opts = {}) {
+      const el = document.createElement('div');
+      el.className = 'canvas-item';
+      el.dataset.type = type;
+      el.style.left = (opts.x ?? 40) + 'px';
+      el.style.top = (opts.y ?? 40) + 'px';
+      el.style.width = (opts.w ?? 260) + 'px';
+      el.style.height = (opts.h ?? 'auto') === 'auto' ? 'auto' : opts.h + 'px';
+      el.style.opacity = opts.opacity ?? 1;
+      el.style.zIndex = ++zCounter;
+
+      if (type === 'text') {
+        const inner = document.createElement('div');
+        inner.className = 'canvas-text';
+        inner.textContent = opts.text ?? 'নতুন লেখা';
+        inner.style.fontFamily = opts.font ?? "'Hind Siliguri', sans-serif";
+        inner.style.fontSize = (opts.size ?? 28) + 'px';
+        inner.style.color = opts.color ?? '#ffffff';
+        inner.style.fontWeight = opts.bold ? '700' : '400';
+        inner.style.fontStyle = opts.italic ? 'italic' : 'normal';
+        inner.style.textAlign = opts.align ?? 'left';
+        el.dataset.hasBg = opts.bg ? 'true' : 'false';
+        if (opts.bg) {
+          el.style.backgroundColor = opts.bg;
+          el.style.borderRadius = '999px';
+          el.style.padding = '6px 14px';
+        }
+        el.appendChild(inner);
+        el.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          inner.contentEditable = true;
+          inner.focus();
+        });
+        inner.addEventListener('blur', () => {
+          inner.contentEditable = false;
+          if (selectedEl === el) syncPanel();
+        });
+        inner.addEventListener('input', () => {
+          if (selectedEl === el) document.getElementById('prop-text').value = inner.textContent;
+        });
+      } else if (type === 'shape') {
+        el.style.backgroundColor = opts.color ?? '#22c55e';
+        el.style.borderRadius = (opts.radius ?? 16) + 'px';
+        el.style.padding = '0';
+      } else if (type === 'image') {
+        const img = document.createElement('img');
+        img.src = opts.src;
+        el.style.padding = '0';
+        el.appendChild(img);
+      }
+
+      const handle = document.createElement('div');
+      handle.className = 'resize-handle';
+      el.appendChild(handle);
+
+      attachDragAndResize(el, handle);
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target === handle) return;
+        selectItem(el);
+      });
+
+      canvas.appendChild(el);
+      return el;
+    }
+
+    function attachDragAndResize(el, handle) {
+      let dragging = false, resizing = false;
+      let startX, startY, startLeft, startTop, startW, startH;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target === handle) return;
+        if (e.target.isContentEditable) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = parseFloat(el.style.left) || 0;
+        startTop = parseFloat(el.style.top) || 0;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        el.style.left = (startLeft + e.clientX - startX) + 'px';
+        el.style.top = (startTop + e.clientY - startY) + 'px';
+      });
+
+      el.addEventListener('pointerup', () => { dragging = false; });
+
+      handle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        resizing = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = el.offsetWidth;
+        startH = el.offsetHeight;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        const newW = Math.max(40, startW + e.clientX - startX);
+        el.style.width = newW + 'px';
+        if (el.dataset.type !== 'text') {
+          el.style.height = Math.max(24, startH + e.clientY - startY) + 'px';
+        }
+      });
+
+      handle.addEventListener('pointerup', () => { resizing = false; });
+    }
+
+    function selectItem(el) {
+      if (selectedEl) selectedEl.classList.remove('selected');
+      selectedEl = el;
+      el.classList.add('selected');
+      syncPanel();
+    }
+
+    function deselectIfStage(e) {
+      if (e.target === canvas || e.target.classList.contains('canvas-stage')) {
+        if (selectedEl) selectedEl.classList.remove('selected');
+        selectedEl = null;
+        document.getElementById('no-selection').style.display = 'block';
+        document.getElementById('props-panel').style.display = 'none';
+      }
+    }
+
+    function rgbToHex(rgb) {
+      if (!rgb || rgb.startsWith('#')) return rgb || '#22c55e';
+      const m = rgb.match(/\d+/g);
+      if (!m) return '#22c55e';
+      return '#' + m.slice(0, 3).map(x => parseInt(x).toString(16).padStart(2, '0')).join('');
+    }
+
+    function syncPanel() {
+      if (!selectedEl) return;
+      document.getElementById('no-selection').style.display = 'none';
+      document.getElementById('props-panel').style.display = 'block';
+      document.getElementById('prop-opacity').value = selectedEl.style.opacity || 1;
+
+      const type = selectedEl.dataset.type;
+      document.getElementById('text-props').style.display = type === 'text' ? 'block' : 'none';
+      document.getElementById('shape-props').style.display = type === 'shape' ? 'block' : 'none';
+
+      if (type === 'text') {
+        const inner = selectedEl.querySelector('.canvas-text');
+        document.getElementById('prop-text').value = inner.textContent;
+        document.getElementById('prop-font').value = inner.style.fontFamily || "'Hind Siliguri', sans-serif";
+        document.getElementById('prop-size').value = parseInt(inner.style.fontSize) || 28;
+        document.getElementById('prop-color').value = rgbToHex(inner.style.color);
+        document.getElementById('btn-bold').classList.toggle('active', inner.style.fontWeight === '700');
+        document.getElementById('btn-italic').classList.toggle('active', inner.style.fontStyle === 'italic');
+        ['left','center','right'].forEach(a => {
+          document.getElementById('btn-' + a).classList.toggle('active', (inner.style.textAlign || 'left') === a);
+        });
+        const hasBg = selectedEl.dataset.hasBg === 'true';
+        document.getElementById('btn-bg-toggle').textContent = hasBg ? 'চালু' : 'বন্ধ';
+        document.getElementById('prop-bg').value = hasBg ? rgbToHex(selectedEl.style.backgroundColor) : '#22c55e';
+      } else if (type === 'shape') {
+        document.getElementById('prop-shape-color').value = rgbToHex(selectedEl.style.backgroundColor);
+        document.getElementById('prop-radius').value = parseInt(selectedEl.style.borderRadius) || 0;
+      }
+    }
+
+    function applyTextProps() {
+      if (!selectedEl || selectedEl.dataset.type !== 'text') return;
+      const inner = selectedEl.querySelector('.canvas-text');
+      inner.textContent = document.getElementById('prop-text').value;
+      inner.style.fontFamily = document.getElementById('prop-font').value;
+      inner.style.fontSize = document.getElementById('prop-size').value + 'px';
+      inner.style.color = document.getElementById('prop-color').value;
+      if (selectedEl.dataset.hasBg === 'true') {
+        selectedEl.style.backgroundColor = document.getElementById('prop-bg').value;
+      }
+    }
+
+    function toggleStyle(kind) {
+      if (!selectedEl || selectedEl.dataset.type !== 'text') return;
+      const inner = selectedEl.querySelector('.canvas-text');
+      if (kind === 'bold') {
+        inner.style.fontWeight = inner.style.fontWeight === '700' ? '400' : '700';
+      } else {
+        inner.style.fontStyle = inner.style.fontStyle === 'italic' ? 'normal' : 'italic';
+      }
+      syncPanel();
+    }
+
+    function setAlign(align) {
+      if (!selectedEl || selectedEl.dataset.type !== 'text') return;
+      selectedEl.querySelector('.canvas-text').style.textAlign = align;
+      syncPanel();
+    }
+
+    function toggleTextBg() {
+      if (!selectedEl || selectedEl.dataset.type !== 'text') return;
+      const hasBg = selectedEl.dataset.hasBg === 'true';
+      if (hasBg) {
+        selectedEl.dataset.hasBg = 'false';
+        selectedEl.style.backgroundColor = 'transparent';
+        selectedEl.style.padding = '4px 6px';
+      } else {
+        selectedEl.dataset.hasBg = 'true';
+        selectedEl.style.backgroundColor = document.getElementById('prop-bg').value;
+        selectedEl.style.borderRadius = '999px';
+        selectedEl.style.padding = '6px 14px';
+      }
+      syncPanel();
+    }
+
+    function applyShapeProps() {
+      if (!selectedEl || selectedEl.dataset.type !== 'shape') return;
+      selectedEl.style.backgroundColor = document.getElementById('prop-shape-color').value;
+      selectedEl.style.borderRadius = document.getElementById('prop-radius').value + 'px';
+    }
+
+    function applyCommonProps() {
+      if (!selectedEl) return;
+      selectedEl.style.opacity = document.getElementById('prop-opacity').value;
+    }
+
+    function changeLayer(delta) {
+      if (!selectedEl) return;
+      selectedEl.style.zIndex = Math.max(1, (parseInt(selectedEl.style.zIndex) || 1) + delta);
+    }
+
+    function addText(txt, size = 28, bold = false) {
+      const el = makeItem('text', { text: txt, size, bold, x: 50, y: 80, w: 300 });
+      selectItem(el);
+    }
+
+    function addShape(kind) {
+      const el = makeItem('shape', {
+        x: 110, y: 180, w: 140, h: 140,
+        color: '#22c55e',
+        radius: kind === 'circle' ? 999 : 18,
+        opacity: 0.85
+      });
+      selectItem(el);
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const el = makeItem('image', { src: ev.target.result, x: 95, y: 140, w: 240, h: 200 });
+        selectItem(el);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function duplicateSelected() {
+      if (!selectedEl) return;
+      const clone = selectedEl.cloneNode(true);
+      clone.style.left = (parseFloat(selectedEl.style.left) + 20) + 'px';
+      clone.style.top = (parseFloat(selectedEl.style.top) + 20) + 'px';
+      clone.style.zIndex = ++zCounter;
+      const handle = clone.querySelector('.resize-handle');
+      attachDragAndResize(clone, handle);
+      clone.addEventListener('pointerdown', (e) => {
+        if (e.target === handle) return;
+        selectItem(clone);
+      });
+      if (clone.dataset.type === 'text') {
+        const inner = clone.querySelector('.canvas-text');
+        clone.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          inner.contentEditable = true;
+          inner.focus();
+        });
+        inner.addEventListener('blur', () => {
+          inner.contentEditable = false;
+          if (selectedEl === clone) syncPanel();
+        });
+      }
+      canvas.appendChild(clone);
+      selectItem(clone);
+    }
+
+    function deleteSelected() {
+      if (!selectedEl) return;
+      selectedEl.remove();
+      selectedEl = null;
+      document.getElementById('no-selection').style.display = 'block';
+      document.getElementById('props-panel').style.display = 'none';
+    }
+
+    function updateBackground() {
+      const c1 = document.getElementById('bg-color-1').value;
+      const c2 = document.getElementById('bg-color-2').value;
+      canvas.style.background = `linear-gradient(145deg, ${c1}, ${c2})`;
+    }
+
+    function setBg(c1, c2) {
+      document.getElementById('bg-color-1').value = c1;
+      document.getElementById('bg-color-2').value = c2;
+      updateBackground();
+    }
+
+    function loadTemplate(name) {
+      canvas.innerHTML = '';
+      selectedEl = null;
+      document.getElementById('no-selection').style.display = 'block';
+      document.getElementById('props-panel').style.display = 'none';
+
+      if (name === 'campus') {
+        setBg('#064e3b', '#022c22');
+        makeItem('shape', { x: 260, y: -60, w: 260, h: 260, color: '#22c55e', radius: 999, opacity: 0.2 });
+        makeItem('shape', { x: -80, y: 380, w: 240, h: 240, color: '#10b981', radius: 999, opacity: 0.16 });
+        makeItem('text', { text: 'আধুনিক ক্যাম্পাস ২০২৬', size: 15, bold: true, color: '#052e16', bg: '#4ade80', x: 36, y: 48, w: 195, align: 'center' });
+        makeItem('text', { text: 'সবুজের বুকে\nজ্ঞান ও গবেষণার\nনতুন দিগন্ত', size: 42, bold: true, color: '#ffffff', x: 36, y: 120, w: 380 });
+        makeItem('text', { text: 'উদ্ভাবন, কৃষি বিজ্ঞান ও প্রযুক্তির সমন্বয়ে আগামীর নেতৃত্ব গড়ে তুলুন।', size: 18, color: '#d1fae5', x: 36, y: 340, w: 350 });
+        makeItem('text', { text: 'বিস্তারিত জানতে ভিজিট করুন', size: 15, bold: true, color: '#86efac', x: 36, y: 470, w: 260 });
+      } else if (name === 'offer') {
+        setBg('#9a3412', '#431407');
+        makeItem('shape', { x: 240, y: 100, w: 260, h: 260, color: '#f97316', radius: 999, opacity: 0.25 });
+        makeItem('text', { text: 'সীমিত সময়ের অফার', size: 16, bold: true, color: '#431407', bg: '#fbbf24', x: 36, y: 50, w: 190, align: 'center' });
+        makeItem('text', { text: '৫০% ছাড়!', size: 62, bold: true, color: '#fef08a', x: 36, y: 130, w: 380 });
+        makeItem('text', { text: 'সব ধরনের ডিজাইন ও প্রোডাক্টে বিশেষ মেগা ডিসকাউন্ট চলছে।', size: 21, color: '#ffedd5', x: 36, y: 240, w: 360 });
+        makeItem('text', { text: 'আজই অর্ডার করুন', size: 18, bold: true, color: '#ffffff', bg: '#ea580c', x: 36, y: 420, w: 210, align: 'center' });
+      } else if (name === 'quote') {
+        setBg('#1e1b4b', '#312e81');
+        makeItem('shape', { x: 36, y: 90, w: 60, h: 6, color: '#38bdf8', radius: 6 });
+        makeItem('text', { text: '“সাফল্য কোনো গন্তব্য নয়,\nএটি প্রতিদিন একটু একটু\nকরে এগিয়ে যাওয়ার যাত্রা।”', size: 34, bold: true, color: '#f8fafc', x: 36, y: 130, w: 380 });
+        makeItem('text', { text: '— আপনার অনুপ্রেরণামূলক বার্তা', size: 18, italic: true, color: '#a5b4fc', x: 36, y: 360, w: 340 });
+      } else if (name === 'event') {
+        setBg('#0f172a', '#0369a1');
+        makeItem('shape', { x: -60, y: -60, w: 220, h: 220, color: '#38bdf8', radius: 999, opacity: 0.22 });
+        makeItem('text', { text: 'লাইভ ওয়েবিনার', size: 15, bold: true, color: '#0f172a', bg: '#38bdf8', x: 36, y: 48, w: 155, align: 'center' });
+        makeItem('text', { text: 'ডিজিটাল ক্রিয়েটর\nও টেক সামিট ২০২৬', size: 40, bold: true, color: '#ffffff', x: 36, y: 120, w: 380 });
+        makeItem('text', { text: 'তারিখ: ৩০ ডিসেম্বর, রাত ৮:০০ টা\nপ্ল্যাটফর্ম: অনলাইন লাইভ সেশন', size: 19, color: '#e0f2fe', x: 36, y: 300, w: 360 });
+        makeItem('text', { text: 'ফ্রি রেজিস্ট্রেশন করুন →', size: 17, bold: true, color: '#ffffff', bg: '#0284c7', x: 36, y: 440, w: 240, align: 'center' });
+      }
+    }
+
+    async function downloadPoster() {
+      if (selectedEl) {
+        selectedEl.classList.remove('selected');
+        selectedEl = null;
+      }
+      if (typeof html2canvas === 'undefined') {
+        alert('PNG এক্সপোর্টের জন্য ইন্টারনেট কানেকশন প্রয়োজন।');
+        return;
+      }
+      const result = await html2canvas(canvas, { scale: 2, useCORS: true, backgroundColor: null });
+      const link = document.createElement('a');
+      link.download = 'poster-studio.png';
+      link.href = result.toDataURL('image/png');
+      link.click();
+    }
+
+    loadTemplate('campus');
+  </script>
+</body>
+</html>
